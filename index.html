@@ -27,7 +27,12 @@
         .hide { display: none !important; }
         .spinner { border: 4px solid rgba(255,255,255,0.1); border-left-color: #00F0FF; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    </style>
+    /* Cacher le badge Netlify */
+#netlify-badge, .netlify-badge, [id*="netlify"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}</style>
 </head>
 <body class="text-slate-300 font-sans min-h-screen flex flex-col">
 
