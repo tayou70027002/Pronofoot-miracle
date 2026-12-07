@@ -1,0 +1,9 @@
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+
+# Déclenche le script tous les jours à 06:00 du matin
+[functions."daily-cron"]
+  schedule = "0 6 * * *"
