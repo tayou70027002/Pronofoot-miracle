@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate"> <!-- Empêche la traduction du code -->
+    <title>PronoFoot-Miracle | L'Élite des Pronostics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'], tech: ['Orbitron', 'sans-serif'] },
+                    colors: { bgDark: '#02040A', neonBlue: '#00F0FF', neonGreen: '#00FF66', vipGold: '#FFD700', vipPurple: '#9D00FF' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #02040A; background-image: radial-gradient(circle at 15% 50%, rgba(0, 240, 255, 0.05) 0%, transparent 50%), radial-gradient(circle at 85% 30%, rgba(157, 0, 255, 0.05) 0%, transparent 50%); background-attachment: fixed; }
+        .glass { background: rgba(10, 15, 30, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .neon-border-blue { box-shadow: 0 0 15px rgba(0, 240, 255, 0.3); border-color: #00F0FF; }
+        .vip-border { box-shadow: 0 0 20px rgba(255, 215, 0, 0.2); border-color: rgba(255, 215, 0, 0.5); }
+        .blur-vip { filter: blur(6px); user-select: none; }
+        .hide { display: none !important; }
+        .spinner { border: 4px solid rgba(255,255,255,0.1); border-left-color: #00F0FF; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="text-slate-300 font-sans min-h-screen flex flex-col">
+
+    <nav class="w-full border-b border-white/10 glass sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showTab('free')">
+                <div class="w-10 h-10 rounded bg-gradient-to-br from-neonBlue to-neonGreen flex items-center justify-center neon-border-blue">
+                    <i class="fa-solid fa-microchip text-black text-xl"></i>
+                </div>
+                <span class="font-tech font-black text-xl md:text-2xl tracking-widest text-white">PRONO<span class="text-neonBlue">FOOT</span></span>
+            </div>
+            <div class="hidden md:flex gap-6 font-semibold text-sm">
+                <button onclick="showTab('free')" class="hover:text-neonGreen transition"><i class="fa-solid fa-graduation-cap mr-2"></i>L'Élève (Gratuit)</button>
+                <button onclick="showTab('vip')" class="hover:text-vipGold transition"><i class="fa-solid fa-crown mr-2"></i>Le Professeur (VIP)</button>
+                <button onclick="showTab('payment')" class="text-neonGreen hover:text-white transition"><i class="fa-solid fa-wallet mr-2"></i>S'abonner</button>
+            </div>
+            <button onclick="adminLogin()" class="text-slate-500 hover:text-white transition text-sm bg-white/5 px-3 py-1 rounded-full border border-white/10"><i class="fa-solid fa-lock mr-1"></i> Admin</button>
+        </div>
+    </nav>
+
+    <header class="text-center py-12 px-4">
+        <div class="inline-block bg-white/5 border border-white/10 rounded-full px-4 py-1 text-xs font-bold text-neonBlue mb-4 animate-pulse">
+            <i class="fa-solid fa-satellite-dish mr-2"></i> Mise à jour quotidienne à 06:00 AM
+        </div>
+        <h1 class="text-4xl md:text-6xl font-tech font-black text-white mb-4">MAÎTRISEZ LE <span class="text-neonGreen neon-text-green">JEU</span></h1>
+    </header>
+
+    <main id="view-free" class="max-w-7xl mx-auto px-4 w-full flex-grow pb-20">
+        <div class="flex items-center justify-between mb-8 border-b border-white/10 pb-4">
+            <div>
+                <h2 class="text-2xl font-bold text-white flex items-center gap-3"><i class="fa-solid fa-graduation-cap text-neonGreen"></i> Les Pronostics de l'Élève</h2>
+                <p class="text-sm text-slate-400 mt-1">6 matchs par jour. Marchés les plus fiables (Cotes 1.06 à 1.40).</p>
+            </div>
+        </div>
+        <div class="mb-8 glass rounded-xl p-4 border border-white/5">
+            <h3 class="text-sm font-bold text-slate-400 mb-3 uppercase tracking-wider"><i class="fa-solid fa-clock-rotate-left mr-2 text-neonBlue"></i>Bilan de la journée précédente</h3>
+            <div class="flex flex-wrap gap-3">
+                <span class="bg-green-500/10 text-green-400 border border-green-500/20 px-3 py-1 rounded text-xs font-bold"><i class="fa-solid fa-check mr-1"></i> Bilan : 5/6 Pronostics Gagnés</span>
+            </div>
+        </div>
+
+        <div id="free-matches-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="col-span-full"><div class="spinner"></div><p class="text-center text-sm text-slate-500">Récupération des vrais pronostics...</p></div>
+        </div>
+
+        <div class="mt-12 text-center p-8 glass rounded-2xl border border-neonBlue/30 relative overflow-hidden">
+            <h3 class="text-2xl font-tech font-bold text-white mb-2">L'Élève s'en sort bien ?</h3>
+            <p class="text-slate-400 mb-6 max-w-2xl mx-auto">Découvrez la puissance du Professeur : plus de 40 matchs analysés, 6 combinés d'élite, 3 scores exacts, et l'analyse détaillée de tous les marchés.</p>
+            <button onclick="showTab('vip')" class="bg-neonBlue hover:bg-white text-black font-bold py-3 px-8 rounded-full transition neon-border-blue shadow-[0_0_15px_rgba(0,240,255,0.5)]">Voir les pronostics du Professeur <i class="fa-solid fa-arrow-right ml-2"></i></button>
+        </div>
+    </main>
+
+    <main id="view-vip" class="hide max-w-7xl mx-auto px-4 w-full flex-grow pb-20">
+        <div class="flex items-center justify-between mb-8 border-b border-white/10 pb-4">
+            <div>
+                <h2 class="text-2xl font-bold text-white flex items-center gap-3"><i class="fa-solid fa-crown text-vipGold"></i> Le Bureau du Professeur</h2>
+            </div>
+            <button onclick="toggleVip()" id="vip-toggle-btn" class="bg-vipGold/10 border border-vipGold/30 text-vipGold px-4 py-2 rounded-full text-xs font-bold hover:bg-vipGold hover:text-black transition">
+                <i class="fa-solid fa-lock mr-2"></i> Simuler l'accès VIP
+            </button>
+        </div>
+
+        <div class="mb-10">
+            <h3 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-layer-group text-vipPurple mr-2"></i>Les 6 Combinés du Professeur</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="combos-container"></div>
+        </div>
+
+        <div class="mb-10">
+            <h3 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-bullseye text-red-500 mr-2"></i>3 Scores Exacts Forts</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="exact-scores-container"></div>
+        </div>
+
+        <h3 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-list-ul text-vipGold mr-2"></i>Les Analyses Détaillées</h3>
+        <div id="vip-matches-container" class="space-y-4"></div>
+    </main>
+
+    <main id="view-payment" class="hide max-w-6xl mx-auto px-4 w-full flex-grow pb-20 text-center">
+        <h2 class="text-3xl font-tech font-bold text-white mb-2">Rejoignez l'Élite</h2>
+        <p class="text-slate-400 mb-8">Payez en toute sécurité avec Mobile Money ou Orange Money.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="glass p-6 rounded-2xl border border-white/10 hover:border-neonGreen transition flex flex-col">
+                <h3 class="text-slate-400 font-bold mb-2">Pass Rapide</h3>
+                <div class="text-3xl font-black text-white mb-4">500 <span class="text-sm text-slate-500">FCFA</span></div>
+                <p class="text-sm text-slate-400 mb-6 flex-grow">Accès à 3 matchs VIP</p>
+                <button onclick="payWithMobileMoney('500')" class="w-full bg-white/10 hover:bg-neonGreen hover:text-black py-2 rounded-lg font-bold transition">Payer</button>
+            </div>
+            <div class="glass p-6 rounded-2xl border border-white/10 hover:border-neonGreen transition flex flex-col">
+                <h3 class="text-slate-400 font-bold mb-2">Pass Découverte</h3>
+                <div class="text-3xl font-black text-white mb-4">2000 <span class="text-sm text-slate-500">FCFA</span></div>
+                <p class="text-sm text-slate-400 mb-6 flex-grow">Accès total VIP 3 jours</p>
+                <button onclick="payWithMobileMoney('2000')" class="w-full bg-white/10 hover:bg-neonGreen hover:text-black py-2 rounded-lg font-bold transition">Payer</button>
+            </div>
+            <div class="glass p-6 rounded-2xl border border-neonGreen/50 vip-border relative flex flex-col transform scale-105">
+                <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-neonGreen text-black text-xs font-bold px-3 py-1 rounded-full shadow-[0_0_10px_rgba(0,255,102,0.5)]">POPULAIRE</div>
+                <h3 class="text-neonGreen font-bold mb-2">Pass Semaine</h3>
+                <div class="text-3xl font-black text-white mb-4">3500 <span class="text-sm text-slate-500">FCFA</span></div>
+                <p class="text-sm text-slate-400 mb-6 flex-grow">Accès total VIP 7 jours</p>
+                <button onclick="payWithMobileMoney('3500')" class="w-full bg-neonGreen text-black py-2 rounded-lg font-bold transition hover:bg-white">Payer</button>
+            </div>
+            <div class="glass p-6 rounded-2xl border border-vipGold/50 vip-border flex flex-col">
+                <h3 class="text-vipGold font-bold mb-2">Pass Pro (Mois)</h3>
+                <div class="text-3xl font-black text-white mb-4">15000 <span class="text-sm text-slate-500">FCFA</span></div>
+                <p class="text-sm text-slate-400 mb-6 flex-grow">Accès illimité 30 jours</p>
+                <button onclick="payWithMobileMoney('15000')" class="w-full bg-vipGold text-black py-2 rounded-lg font-bold transition hover:bg-white">Payer</button>
+            </div>
+        </div>
+    </main>
+
+    <main id="view-admin" class="hide max-w-7xl mx-auto px-4 w-full flex-grow pb-20">
+        <div class="glass p-8 rounded-2xl border border-red-500/30">
+            <div class="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
+                <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-terminal text-red-500 mr-2"></i>Console Administrateur</h2>
+                <span class="text-xs text-red-400 bg-red-500/10 px-3 py-1 rounded border border-red-500/20">Session sécurisée</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-black/50 p-4 rounded-xl border border-white/5">
+                    <p class="text-slate-400 text-sm">Statut du robot</p>
+                    <p class="text-xl font-bold text-neonGreen">Actif (06:00 AM)</p>
+                </div>
+                <div class="bg-black/50 p-4 rounded-xl border border-white/5">
+                    <p class="text-slate-400 text-sm">Dernière génération</p>
+                    <p class="text-xl font-bold text-white" id="admin-last-date">Aujourd'hui</p>
+                </div>
+                <div class="bg-black/50 p-4 rounded-xl border border-white/5">
+                    <p class="text-slate-400 text-sm">Abonnés VIP</p>
+                    <p class="text-xl font-bold text-vipGold">142</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-4">
+                <button onclick="adminReset()" id="reset-btn" class="bg-red-600 hover:bg-red-500 text-white font-bold py-2 px-4 rounded-lg transition"><i class="fa-solid fa-rotate-right mr-2"></i>Forcer la régénération IA</button>
+                <button onclick="showTab('free')" class="bg-neonBlue text-black font-bold py-2 px-4 rounded-lg transition ml-auto"><i class="fa-solid fa-eye mr-2"></i>Voir le site</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const ADMIN_PASSWORD = "tayoukadjedaniel";
+        let isAdmin = false;
+        let isVipUser = false; 
+        let appData = null;
+
+        function showTab(tab) {
+            ['free', 'vip', 'payment', 'admin'].forEach(t => document.getElementById(`view-${t}`).classList.add('hide'));
+            document.getElementById(`view-${tab}`).classList.remove('hide');
+        }
+
+        function adminLogin() {
+            const pass = prompt("Code de sécurité Admin :");
+            if (pass && pass.trim().toLowerCase() === ADMIN_PASSWORD) {
+                isAdmin = true;
+                showTab('admin');
+                alert("Bienvenue Admin Daniel.");
+            } else if (pass !== null) {
+                alert("Code incorrect.");
+            }
+        }
+
+        function toggleVip() {
+            isVipUser = !isVipUser;
+            const btn = document.getElementById('vip-toggle-btn');
+            if(isVipUser) {
+                btn.innerHTML = '<i class="fa-solid fa-unlock mr-2"></i> VIP Débloqué (Test)';
+                btn.classList.add('bg-vipGold', 'text-black');
+                btn.classList.remove('text-vipGold');
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-lock mr-2"></i> Simuler l\'accès VIP';
+                btn.classList.remove('bg-vipGold', 'text-black');
+                btn.classList.add('text-vipGold');
+            }
+            renderVip(); 
+        }
+
+        async function adminReset() {
+            if(!isAdmin) return;
+            if(confirm("Voulez-vous vraiment forcer l'IA à régénérer les pronostics ?")) {
+                const btn = document.getElementById('reset-btn');
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Génération en cours...';
+                btn.disabled = true;
+                
+                try {
+                    await fetch('/.netlify/functions/generate-ai');
+                    alert("Succès ! Les pronostics ont été régénérés par l'IA.");
+                    location.reload();
+                } catch (e) {
+                    alert("Erreur lors de la génération.");
+                    btn.innerHTML = '<i class="fa-solid fa-rotate-right mr-2"></i>Forcer la régénération IA';
+                    btn.disabled = false;
+                }
+            }
+        }
+
+        function payWithMobileMoney(amount) {
+            alert(`Redirection vers la passerelle Orange/MTN Money pour ${amount} FCFA.\n\n(Fonctionnalité de paiement à connecter).`);
+        }
+
+        async function loadData() {
+            const container = document.getElementById('free-matches-container');
+            try {
+                const res = await fetch('/.netlify/functions/get-pronos');
+                const data = await res.json();
+                
+                if (data.error) {
+                    container.innerHTML = `<div class="col-span-full text-center text-red-500 font-bold p-6 glass rounded-xl">Erreur : ${data.error}</div>`;
+                    return;
+                }
+                
+                if (!data || !data.freeMatches || data.freeMatches.length === 0) {
+                    container.innerHTML = `<div class="col-span-full text-center text-yellow-500 font-bold p-6 glass rounded-xl">Aucun match trouvé. Cliquez sur Admin > Forcer la régénération.</div>`;
+                    return;
+                }
+                
+                appData = data;
+                renderFree();
+                renderVip();
+                document.getElementById('admin-last-date').innerText = data.date || "Aujourd'hui";
+
+            } catch (error) {
+                console.error("Erreur:", error);
+                container.innerHTML = `<div class="col-span-full text-center text-red-500 font-bold p-6 glass rounded-xl">Erreur de connexion au serveur.</div>`;
+            }
+        }
+
+        function renderFree() {
+            if(!appData || !appData.freeMatches) return;
+            const container = document.getElementById('free-matches-container');
+            container.innerHTML = '';
+            appData.freeMatches.forEach(m => {
+                container.innerHTML += `
+                    <div class="glass rounded-xl p-5 border border-white/5 hover:border-neonGreen/50 transition relative overflow-hidden group">
+                        <div class="flex justify-between items-center mb-4 text-xs font-bold text-slate-400">
+                            <span>${m.league}</span><span class="text-neonGreen bg-neonGreen/10 px-2 py-1 rounded">${m.time}</span>
+                        </div>
+                        <div class="flex justify-between items-center text-center mb-4">
+                            <div class="flex-1 font-bold text-white">${m.home}</div>
+                            <div class="text-slate-600 font-black italic mx-2">VS</div>
+                            <div class="flex-1 font-bold text-white">${m.away}</div>
+                        </div>
+                        <div class="bg-black/40 p-3 rounded-lg border border-white/5">
+                            <p class="text-xs text-slate-400 mb-1">Marché le plus fiable :</p>
+                            <p class="text-sm font-bold text-white mb-2">${m.market}</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs bg-neonGreen text-black font-black px-2 py-1 rounded">Cote: ${m.odds}</span>
+                                <span class="text-xs text-slate-500"><i class="fa-solid fa-brain"></i> Analyse Élève</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderVip() {
+            if(!appData || !appData.vipMatches) return;
+            const blurClass = isVipUser ? "" : "blur-vip";
+            const lockOverlay = isVipUser ? "" : `<div class="absolute inset-0 flex items-center justify-center z-10"><div class="bg-black/60 p-3 rounded-xl border border-vipGold text-vipGold font-bold cursor-pointer hover:bg-black/80 transition text-sm" onclick="showTab('payment')"><i class="fa-solid fa-lock mr-2"></i> Débloquer</div></div>`;
+
+            document.getElementById('combos-container').innerHTML = (appData.combos || []).map((c, index) => `
+                <div class="glass p-4 rounded-xl border vip-border relative overflow-hidden">
+                    ${lockOverlay}
+                    <div class="${blurClass}">
+                        <h4 class="text-vipGold font-bold mb-3 border-b border-white/10 pb-2">Combiné #${index+1} <span class="float-right bg-vipGold/20 px-2 rounded text-xs">Cote: ${c.totalOdds}</span></h4>
+                        <ul class="text-xs space-y-2 text-slate-300">
+                            ${(c.matches || []).map(m => `<li class="flex justify-between items-center"><span>${m}</span><i class="fa-solid fa-check text-neonGreen"></i></li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('exact-scores-container').innerHTML = (appData.exactScores || []).map(s => `
+                <div class="glass p-4 rounded-xl border border-red-500/30 relative overflow-hidden text-center">
+                    ${lockOverlay}
+                    <div class="${blurClass}">
+                        <p class="text-sm text-slate-400 mb-1">${s.match}</p>
+                        <div class="text-3xl font-tech font-bold text-white my-2">${s.score}</div>
+                        <p class="text-xs text-red-400 bg-red-500/10 inline-block px-2 py-1 rounded">Cote: ${s.odds}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('vip-matches-container').innerHTML = (appData.vipMatches || []).map(m => `
+                <div class="glass p-5 rounded-xl border border-white/5 relative overflow-hidden">
+                    ${lockOverlay}
+                    <div class="${blurClass} flex flex-col md:flex-row justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 text-xs text-slate-400 mb-2">
+                                <span class="bg-vipPurple/20 text-vipPurple px-2 py-0.5 rounded">${m.league}</span>
+                                <span>${m.time}</span>
+                            </div>
+                            <div class="text-lg font-bold text-white mb-2">${m.home} vs ${m.away}</div>
+                            <div class="bg-black/30 p-3 rounded border-l-2 border-vipGold text-sm text-slate-300">
+                                <p class="font-bold text-vipGold mb-1">Analyse du Professeur :</p>
+                                ${m.analysis}
+                            </div>
+                        </div>
+                        <div class="w-full md:w-64 flex flex-col justify-center bg-black/20 p-4 rounded border border-white/5">
+                            <p class="text-xs text-slate-400 mb-1">Marché choisi :</p>
+                            <p class="text-md font-bold text-white mb-3">${m.market}</p>
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-slate-400">Cote :</span>
+                                <span class="text-vipGold font-bold text-lg">${m.odds}</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm mt-1">
+                                <span class="text-slate-400">Confiance :</span>
+                                <span class="text-neonGreen font-bold">${m.confidence}%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            showTab('free');
+        });
+    </script>
+</body>
+</html>
