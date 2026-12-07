@@ -1,0 +1,29 @@
+async function loadData() {
+    const container = document.getElementById('free-matches-container');
+    try {
+        const res = await fetch('/.netlify/functions/get-pronos');
+        const data = await res.json();
+        
+        // Si le serveur renvoie une erreur
+        if (data.error) {
+            container.innerHTML = `<div class="col-span-full text-center text-red-500 font-bold p-6 glass rounded-xl">Erreur : ${data.error}</div>`;
+            return;
+        }
+        
+        // Si les données sont vides
+        if (!data || !data.freeMatches || data.freeMatches.length === 0) {
+            container.innerHTML = `<div class="col-span-full text-center text-yellow-500 font-bold p-6 glass rounded-xl">Aucun match trouvé. Cliquez sur Admin > Forcer la régénération.</div>`;
+            return;
+        }
+        
+        // Si tout va bien, on affiche
+        appData = data;
+        renderFree();
+        renderVip();
+        document.getElementById('admin-last-date').innerText = data.date || "Aujourd'hui";
+
+    } catch (error) {
+        console.error("Erreur:", error);
+        container.innerHTML = `<div class="col-span-full text-center text-red-500 font-bold p-6 glass rounded-xl">Erreur de connexion au serveur. Vérifiez les logs Netlify.</div>`;
+    }
+}
